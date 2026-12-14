@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Qubic — 3D Piškvorky 4×4×4</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1">
-  <link rel="stylesheet" href="/css/style.css?v=1">
+  <link rel="stylesheet" href="/css/style.css?v=2">
 </head>
 <body>
   <header class="topbar">
@@ -70,28 +70,8 @@
       </div>
     </section>
 
-    <section class="game-workspace">
-      <div class="floors-panel">
-        <div id="floors-grid" class="floors-grid"></div>
-      </div>
-
-      <aside class="cube-panel">
-        <div class="cube-header">
-          <span class="cube-title">3D Kocka</span>
-          <div class="cube-controls">
-            <button type="button" class="btn btn-sm" data-preset="iso">Izo</button>
-            <button type="button" class="btn btn-sm" data-preset="top">Zvrchu</button>
-            <button type="button" class="btn btn-sm" data-preset="front">Spredu</button>
-            <button type="button" id="btn-toggle-cube" class="btn btn-sm mobile-only">Skryť</button>
-          </div>
-        </div>
-        <div id="cube-body">
-          <div class="cube-canvas-wrap">
-            <canvas id="cube-canvas"></canvas>
-          </div>
-          <div class="cube-hint">Ťahaním myšou alebo prstom otáčaj 3D kocku.</div>
-        </div>
-      </aside>
+    <section class="tower-stage">
+      <div id="tower-container" class="tower-container"></div>
     </section>
 
     <section id="replay-bar" class="replay-bar" hidden>
@@ -122,6 +102,6 @@
   </main>
 
   <div id="toast" class="toast" hidden></div>
-  <script type="module" src="/js/game.js?v=1"></script>
+  <script type="module" src="/js/game.js?v=2"></script>
 </body>
 </html>

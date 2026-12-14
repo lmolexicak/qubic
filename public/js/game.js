@@ -1,5 +1,4 @@
 import {
-  COL_LABELS,
   coordToIndex,
   coordToLabel,
   otherPlayer,
@@ -7,7 +6,7 @@ import {
   validateMove
 } from './qubic-engine.js';
 import { getBestMove } from './bot.js';
-import { QubicCube3D } from './cube-3d.js';
+import { QubicTowerSVG } from './tower-svg.js';
 import { initRulesTrigger } from './rules-modal.js';
 import {
   getGameToken,
@@ -27,13 +26,6 @@ import {
 
 initRulesTrigger();
 recordVisitOncePerLoad();
-
-const FLOOR_NAMES = [
-  'Poschodie 1 (spodok)',
-  'Poschodie 2',
-  'Poschodie 3',
-  'Poschodie 4 (vrch)'
-];
 
 const DIFF_LABELS = {
   easy: 'Ľahký bot',
@@ -68,10 +60,7 @@ const confirmBarEl = document.getElementById('confirm-bar');
 const confirmCoordEl = document.getElementById('confirm-coord');
 const btnConfirmMove = document.getElementById('btn-confirm-move');
 const btnCancelMove = document.getElementById('btn-cancel-move');
-const floorsGridEl = document.getElementById('floors-grid');
-const cubeCanvas = document.getElementById('cube-canvas');
-const cubeBodyEl = document.getElementById('cube-body');
-const btnToggleCube = document.getElementById('btn-toggle-cube');
+const towerContainerEl = document.getElementById('tower-container');
 const replayBarEl = document.getElementById('replay-bar');
 const replayFirstBtn = document.getElementById('replay-first');
 const replayPrevBtn = document.getElementById('replay-prev');
@@ -118,24 +107,6 @@ toggleTwoStepEl.addEventListener('change', () => {
   renderAll();
 });
 
-// 3D Cube setup
-const cube3d = new QubicCube3D(cubeCanvas);
-document.querySelectorAll('[data-preset]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    cube3d.setPreset(btn.dataset.preset);
-  });
-});
-
-let cubeCollapsed = false;
-btnToggleCube.addEventListener('click', () => {
-  cubeCollapsed = !cubeCollapsed;
-  cubeBodyEl.hidden = cubeCollapsed;
-  btnToggleCube.textContent = cubeCollapsed ? 'Zobraziť' : 'Skryť';
-  if (!cubeCollapsed) {
-    requestAnimationFrame(() => cube3d.resize());
-  }
-});
-
 // Game State
 let gameState = null;
 let playerToken = '';
@@ -154,78 +125,25 @@ let replayTimer = null;
 let pollTimer = null;
 let unchangedPolls = 0;
 
-// Build 4 floor grids once
-const cellButtons = new Array(64);
-function buildFloorsDOM() {
-  floorsGridEl.innerHTML = '';
-  for (let z = 0; z < 4; z++) {
-    const card = document.createElement('div');
-    card.className = 'floor-card';
-
-    const header = document.createElement('div');
-    header.className = 'floor-header';
-    const title = document.createElement('span');
-    title.className = 'floor-tag';
-    title.textContent = FLOOR_NAMES[z];
-    const tag = document.createElement('span');
-    tag.textContent = `P${z + 1}`;
-    header.appendChild(title);
-    header.appendChild(tag);
-
-    const matrix = document.createElement('div');
-    matrix.className = 'board-matrix';
-
-    const corner = document.createElement('span');
-    corner.className = 'axis-label';
-    matrix.appendChild(corner);
-
-    for (let x = 0; x < 4; x++) {
-      const colLabel = document.createElement('span');
-      colLabel.className = 'axis-label';
-      colLabel.textContent = COL_LABELS[x];
-      matrix.appendChild(colLabel);
+// 3D SVG Tower setup
+const tower = new QubicTowerSVG(towerContainerEl, {
+  onCellClick: (x, y, z) => handleCellClick(x, y, z),
+  onCellHover: (coord, leftCoord) => {
+    if (coord) {
+      hoverCoord = coord;
+      syncTowerHighlight();
+    } else if (
+      hoverCoord &&
+      leftCoord &&
+      hoverCoord.x === leftCoord.x &&
+      hoverCoord.y === leftCoord.y &&
+      hoverCoord.z === leftCoord.z
+    ) {
+      hoverCoord = null;
+      syncTowerHighlight();
     }
-
-    for (let y = 0; y < 4; y++) {
-      const rowLabel = document.createElement('span');
-      rowLabel.className = 'axis-label';
-      rowLabel.textContent = String(y + 1);
-      matrix.appendChild(rowLabel);
-
-      for (let x = 0; x < 4; x++) {
-        const idx = coordToIndex(x, y, z);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'cell-btn';
-        btn.dataset.x = String(x);
-        btn.dataset.y = String(y);
-        btn.dataset.z = String(z);
-        btn.setAttribute('aria-label', coordToLabel(x, y, z));
-
-        btn.addEventListener('mouseenter', () => {
-          hoverCoord = { x, y, z };
-          updateColumnHighlights();
-        });
-        btn.addEventListener('mouseleave', () => {
-          if (hoverCoord && hoverCoord.x === x && hoverCoord.y === y && hoverCoord.z === z) {
-            hoverCoord = null;
-            updateColumnHighlights();
-          }
-        });
-        btn.addEventListener('click', () => handleCellClick(x, y, z));
-
-        cellButtons[idx] = btn;
-        matrix.appendChild(btn);
-      }
-    }
-
-    card.appendChild(header);
-    card.appendChild(matrix);
-    floorsGridEl.appendChild(card);
   }
-}
-
-buildFloorsDOM();
+});
 
 function isViewingHistory() {
   if (!gameState) return false;
@@ -255,26 +173,20 @@ function getColumnFocus() {
   return null;
 }
 
-function updateColumnHighlights() {
-  const col = getColumnFocus();
-  for (let idx = 0; idx < 64; idx++) {
-    const btn = cellButtons[idx];
-    const x = Number(btn.dataset.x);
-    const y = Number(btn.dataset.y);
-    const match = Boolean(col && col.x === x && col.y === y);
-    btn.classList.toggle('col-hover', match);
-  }
-
+function syncTowerHighlight() {
   if (!gameState) return;
-  const ghost = pendingMove
+  const col = getColumnFocus();
+  const playable = canHumanPlayNow();
+  const ghost = pendingMove && playable
     ? { ...pendingMove, player: gameState.turn }
-    : canHumanPlayNow() && hoverCoord
+    : playable && hoverCoord
       ? { ...hoverCoord, player: gameState.turn }
       : null;
 
-  cube3d.updateState({
+  tower.updateState({
     hoverColumn: col,
-    ghost
+    ghost,
+    playable
   });
 }
 
@@ -284,36 +196,7 @@ function renderAll() {
   const movesSlice = getActiveMovesSlice();
   const replayed = replayMoves(movesSlice);
   const viewingHistory = isViewingHistory();
-  const winningCellsSet = new Set(viewingHistory ? replayed.winningCells : []);
-
-  if (!viewingHistory && Array.isArray(gameState.winning_line)) {
-    for (const idx of gameState.winning_line) winningCellsSet.add(idx);
-    for (const idx of replayed.winningCells) winningCellsSet.add(idx);
-  }
-
   const playable = canHumanPlayNow();
-
-  for (let idx = 0; idx < 64; idx++) {
-    const btn = cellButtons[idx];
-    const cell = replayed.board[idx];
-    const x = Number(btn.dataset.x);
-    const y = Number(btn.dataset.y);
-    const z = Number(btn.dataset.z);
-
-    btn.classList.toggle('is-last', Boolean(replayed.lastMove && replayed.lastMove.idx === idx));
-    btn.classList.toggle('is-win', winningCellsSet.has(idx));
-    btn.disabled = !playable || cell !== null;
-
-    if (cell === 'X') {
-      btn.innerHTML = '<span class="stone stone-x">X</span>';
-    } else if (cell === 'O') {
-      btn.innerHTML = '<span class="stone stone-o">O</span>';
-    } else if (pendingMove && pendingMove.x === x && pendingMove.y === y && pendingMove.z === z && playable) {
-      btn.innerHTML = `<span class="stone stone-ghost ${gameState.turn === 'X' ? 'is-x' : 'is-o'}">${gameState.turn}</span>`;
-    } else {
-      btn.innerHTML = '';
-    }
-  }
 
   // Confirm bar
   if (pendingMove && playable) {
@@ -344,16 +227,19 @@ function renderAll() {
   if (mode === 'online') {
     headerTitleEl.textContent = gameState.name ? `${gameState.name} · ${gameState.id}` : `Qubic · ${gameState.id}`;
     if (gameState.role === 'X' || gameState.role === 'O') {
+      const cls = gameState.role === 'X' ? 'is-x' : 'is-o';
       roleBadgeEl.className = `badge ${gameState.role === 'X' ? 'badge-x' : 'badge-o'}`;
-      roleBadgeEl.textContent = `Si ${gameState.role}`;
+      roleBadgeEl.innerHTML = `<span class="orb-dot ${cls}"></span>Si ${gameState.role}`;
     } else {
       roleBadgeEl.className = 'badge badge-neutral';
       roleBadgeEl.textContent = 'Divák';
     }
   } else if (mode === 'bot') {
     headerTitleEl.textContent = `Qubic · ${DIFF_LABELS[gameState.difficulty] || 'AI Bot'}`;
+    const hCls = gameState.humanSymbol === 'X' ? 'is-x' : 'is-o';
+    const bCls = gameState.botSymbol === 'X' ? 'is-x' : 'is-o';
     roleBadgeEl.className = `badge ${gameState.humanSymbol === 'X' ? 'badge-x' : 'badge-o'}`;
-    roleBadgeEl.textContent = `Ty: ${gameState.humanSymbol} · Bot: ${gameState.botSymbol}`;
+    roleBadgeEl.innerHTML = `<span class="orb-dot ${hCls}"></span>Ty: ${gameState.humanSymbol} · <span class="orb-dot ${bCls}"></span>Bot: ${gameState.botSymbol}`;
   } else {
     headerTitleEl.textContent = 'Qubic · Pass & Play';
     roleBadgeEl.className = 'badge badge-neutral';
@@ -362,7 +248,7 @@ function renderAll() {
 
   moveCountBadgeEl.textContent = `${gameState.moves.length} ťahov`;
   const s = gameState.series;
-  seriesScoreEl.innerHTML = `Kolo ${s.round} · <strong class="is-x">X ${s.x}</strong> : <strong class="is-o">${s.o} O</strong>${s.draws > 0 ? ` · Remízy ${s.draws}` : ''}`;
+  seriesScoreEl.innerHTML = `Kolo ${s.round} · <strong class="is-x"><span class="orb-dot is-x"></span>X ${s.x}</strong> : <strong class="is-o">${s.o} O<span class="orb-dot is-o"></span></strong>${s.draws > 0 ? ` · Remízy ${s.draws}` : ''}`;
 
   // Document title alert for online mode
   if (mode === 'online' && gameState.status === 'playing' && gameState.role === gameState.turn) {
@@ -450,7 +336,7 @@ function renderAll() {
   replayCounterEl.textContent = `Ťah ${currentStep} / ${totalMoves}`;
   replayPlayBtn.textContent = replayTimer ? '⏸' : '▶';
 
-  // 3D Cube sync
+  // 3D SVG Tower sync
   const col = getColumnFocus();
   const ghost = pendingMove && playable
     ? { ...pendingMove, player: gameState.turn }
@@ -458,21 +344,22 @@ function renderAll() {
       ? { ...hoverCoord, player: gameState.turn }
       : null;
 
-  cube3d.updateState({
+  tower.updateState({
     board: replayed.board,
     lastMove: replayed.lastMove,
     winningLine: viewingHistory ? replayed.winningLine : gameState.winning_line,
     winningLines: replayed.winningLines,
     ghost,
-    hoverColumn: col
+    hoverColumn: col,
+    playable
   });
-
-  updateColumnHighlights();
 }
 
 // Cell interaction
 function handleCellClick(x, y, z) {
   if (!canHumanPlayNow()) return;
+  const replayed = replayMoves(getActiveMovesSlice());
+  if (replayed.board[coordToIndex(x, y, z)] !== null) return;
 
   if (settings.twoStep) {
     if (pendingMove && pendingMove.x === x && pendingMove.y === y && pendingMove.z === z) {
