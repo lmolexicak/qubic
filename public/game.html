@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qubic — 3D Piškvorky 4×4×4</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1">
+  <link rel="stylesheet" href="/css/style.css?v=1">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.svg?v=1" alt="" class="brand-logo" width="28" height="28">
+        <span id="header-title">Qubic</span>
+      </a>
+      <div class="topbar-actions">
+        <button type="button" id="btn-sound" class="btn btn-sm" title="Prepínať zvuky">🔊 Zvuk</button>
+        <button type="button" class="btn btn-sm" data-open-rules>? Pravidlá</button>
+        <a class="btn btn-sm" href="/">Domov</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="game-shell">
+    <section class="status-bar">
+      <div class="status-main">
+        <div class="turn-pill" id="turn-pill">
+          <span class="turn-dot is-x" id="turn-dot"></span>
+          <span id="turn-text">Načítavam hru...</span>
+        </div>
+        <span class="badge badge-neutral" id="role-badge"></span>
+        <span class="badge badge-neutral" id="move-count-badge">0 ťahov</span>
+      </div>
+      <div class="series-score" id="series-score">Kolo 1 · X 0 : 0 O</div>
+    </section>
+
+    <section id="join-banner" class="banner banner-info" hidden>
+      <div>
+        <strong>Čaká sa na súpera.</strong> Môžeš sa pripojiť ako druhý hráč alebo poslať odkaz kamarátovi.
+      </div>
+      <div class="banner-actions">
+        <button type="button" id="btn-join-room" class="btn btn-primary">Pripojiť sa do hry</button>
+      </div>
+    </section>
+
+    <section id="undo-banner" class="banner banner-info" hidden>
+      <div id="undo-banner-text">Súper žiada o vrátenie posledného ťahu.</div>
+      <div class="banner-actions">
+        <button type="button" id="btn-undo-approve" class="btn btn-success btn-sm">Schváliť</button>
+        <button type="button" id="btn-undo-reject" class="btn btn-danger btn-sm">Zamietnuť</button>
+      </div>
+    </section>
+
+    <section id="result-banner" class="banner banner-win" hidden>
+      <div>
+        <strong id="result-title">Koniec kola</strong>
+        <div id="result-subtitle" class="my-game-sub"></div>
+      </div>
+      <div class="banner-actions">
+        <button type="button" id="btn-rematch" class="btn btn-primary">Hrať odvetu</button>
+      </div>
+    </section>
+
+    <section id="confirm-bar" class="confirm-bar" hidden>
+      <div>Vybrané políčko: <strong id="confirm-coord">P1 · A1</strong></div>
+      <div class="banner-actions">
+        <button type="button" id="btn-confirm-move" class="btn btn-primary btn-sm">Potvrdiť ťah</button>
+        <button type="button" id="btn-cancel-move" class="btn btn-sm">Zrušiť</button>
+      </div>
+    </section>
+
+    <section class="game-workspace">
+      <div class="floors-panel">
+        <div id="floors-grid" class="floors-grid"></div>
+      </div>
+
+      <aside class="cube-panel">
+        <div class="cube-header">
+          <span class="cube-title">3D Kocka</span>
+          <div class="cube-controls">
+            <button type="button" class="btn btn-sm" data-preset="iso">Izo</button>
+            <button type="button" class="btn btn-sm" data-preset="top">Zvrchu</button>
+            <button type="button" class="btn btn-sm" data-preset="front">Spredu</button>
+            <button type="button" id="btn-toggle-cube" class="btn btn-sm mobile-only">Skryť</button>
+          </div>
+        </div>
+        <div id="cube-body">
+          <div class="cube-canvas-wrap">
+            <canvas id="cube-canvas"></canvas>
+          </div>
+          <div class="cube-hint">Ťahaním myšou alebo prstom otáčaj 3D kocku.</div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="replay-bar" class="replay-bar" hidden>
+      <button type="button" id="replay-first" class="btn btn-sm" title="Začiatok">|&lt;</button>
+      <button type="button" id="replay-prev" class="btn btn-sm" title="Predchádzajúci ťah">&lt;</button>
+      <button type="button" id="replay-play" class="btn btn-sm" title="Prehrať / Pozastaviť">▶</button>
+      <button type="button" id="replay-next" class="btn btn-sm" title="Ďalší ťah">&gt;</button>
+      <button type="button" id="replay-last" class="btn btn-sm" title="Aktuálny stav">&gt;|</button>
+      <input type="range" id="replay-slider" class="replay-slider" min="0" max="0" value="0">
+      <span id="replay-counter" class="replay-counter">Ťah 0 / 0</span>
+    </section>
+
+    <section class="toolbar-panel">
+      <div class="toolbar-group">
+        <button type="button" id="btn-undo" class="btn btn-sm">↩ Späť (Undo)</button>
+        <button type="button" id="btn-resign" class="btn btn-danger btn-sm">🏳 Vzdať sa</button>
+        <button type="button" id="btn-toggle-replay" class="btn btn-sm">⏯ Replay</button>
+        <label class="toggle-label">
+          <input type="checkbox" id="toggle-twostep">
+          <span>2-krokové potvrdzovanie</span>
+        </label>
+      </div>
+      <div class="toolbar-group" id="share-group" hidden>
+        <button type="button" id="btn-copy-invite" class="btn btn-sm">🔗 Pozvať / Pripomenúť súperovi</button>
+        <button type="button" id="btn-copy-personal" class="btn btn-sm">🔑 Skopírovať môj osobný odkaz</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="/js/game.js?v=1"></script>
+</body>
+</html>

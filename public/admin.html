@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Qubic 3D Piškvorky</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1">
+  <link rel="stylesheet" href="/css/style.css?v=1">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.svg?v=1" alt="" class="brand-logo" width="28" height="28">
+        <span>Qubic <span class="brand-sub">Admin</span></span>
+      </a>
+      <div class="topbar-actions">
+        <button type="button" id="btn-refresh" class="btn btn-sm">↻ Obnoviť</button>
+        <a class="btn btn-sm" href="/">Späť na hru</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid" id="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Návštevy dnes</div>
+        <div class="kpi-value" id="kpi-today-unique">–</div>
+        <div class="kpi-sub" id="kpi-today-views">– zobrazení</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Návštevy (7 dní)</div>
+        <div class="kpi-value" id="kpi-7d-unique">–</div>
+        <div class="kpi-sub" id="kpi-7d-views">– zobrazení</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Návštevy celkom</div>
+        <div class="kpi-value" id="kpi-total-unique">–</div>
+        <div class="kpi-sub" id="kpi-total-views">– zobrazení</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Miestnosti / Kolá</div>
+        <div class="kpi-value" id="kpi-rooms">–</div>
+        <div class="kpi-sub" id="kpi-rounds">– odohraných kôl</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Stav hier</div>
+        <div class="kpi-value" id="kpi-playing">–</div>
+        <div class="kpi-sub" id="kpi-breakdown">– čaká · – dohraných</div>
+      </div>
+    </section>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Kód</th>
+            <th>Názov</th>
+            <th>Stav</th>
+            <th>Séria (Kolo)</th>
+            <th>Ťahy</th>
+            <th>Aktualizované</th>
+            <th>Akcie</th>
+          </tr>
+        </thead>
+        <tbody id="rooms-tbody">
+          <tr><td colspan="7" class="empty-state">Načítavam údaje...</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="/js/admin.js?v=1"></script>
+</body>
+</html>

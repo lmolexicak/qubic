@@ -1,0 +1,17 @@
+name = "qubic"
+main = "src/worker.js"
+compatibility_date = "2025-05-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/g/*", "/admin", "/admin.html", "/admin/*"]
+
+[[routes]]
+pattern = "qubic.olexicak.link"
+custom_domain = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "qubic-db"
+database_id = "c2df1e77-6d1b-43e0-bee0-631a5db54f0c"

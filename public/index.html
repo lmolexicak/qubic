@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qubic — 3D Piškvorky 4×4×4</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1">
+  <link rel="stylesheet" href="/css/style.css?v=1">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.svg?v=1" alt="" class="brand-logo" width="28" height="28">
+        <span>Qubic <span class="brand-sub">3D 4×4×4</span></span>
+      </a>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-sm" data-open-rules>? Pravidlá</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>3D Piškvorky 4×4×4 bez gravitácie</h1>
+      <p>4 poschodia, 76 výherných línií a interaktívna 3D kocka. Hraj online cez odkaz, proti lokálnemu AI botovi alebo dvaja na jednom zariadení.</p>
+    </section>
+
+    <section class="cards-grid">
+      <article class="card">
+        <h2>🌐 Online hra</h2>
+        <p class="card-desc">Vytvor miestnosť bez registrácie a pošli odkaz súperovi. Hra sa ukladá na pokračovanie vrátane skóre série.</p>
+        <div class="field">
+          <label for="room-name">Názov miestnosti (voliteľný)</label>
+          <input id="room-name" class="input" type="text" maxlength="60" placeholder="napr. Večerná partia s bratom">
+        </div>
+        <div class="field">
+          <label>Tvoj symbol</label>
+          <div class="segmented" id="online-symbol-group">
+            <button type="button" data-value="X" class="active">X (začína)</button>
+            <button type="button" data-value="O">O (druhý)</button>
+            <button type="button" data-value="random">Náhodne</button>
+          </div>
+        </div>
+        <button type="button" id="btn-create-online" class="btn btn-primary">Vytvoriť miestnosť</button>
+        <div class="field">
+          <label for="join-code">Alebo zadaj 6-znakový kód miestnosti</label>
+          <div class="join-row">
+            <input id="join-code" class="input" type="text" maxlength="10" placeholder="napr. K7M4P2">
+            <button type="button" id="btn-join-code" class="btn">Otvoriť</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>🤖 Proti AI botovi</h2>
+        <p class="card-desc">Rýchly lokálny bot priamo v prehliadači bez čakania a bez externých API.</p>
+        <div class="field">
+          <label>Obtiažnosť</label>
+          <div class="segmented" id="bot-difficulty-group">
+            <button type="button" data-value="easy">Ľahký</button>
+            <button type="button" data-value="medium" class="active">Stredný</button>
+            <button type="button" data-value="hard">Ťažký</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Tvoj symbol</label>
+          <div class="segmented" id="bot-symbol-group">
+            <button type="button" data-value="X" class="active">X (začínaš)</button>
+            <button type="button" data-value="O">O (bot začína)</button>
+          </div>
+        </div>
+        <button type="button" id="btn-start-bot" class="btn btn-primary">Spustiť hru proti botovi</button>
+        <a id="link-resume-bot" class="btn btn-sm" href="/game.html?mode=bot" hidden>Pokračovať v rozohranej hre proti botovi</a>
+      </article>
+
+      <article class="card">
+        <h2>👥 Lokálna hra (Pass &amp; Play)</h2>
+        <p class="card-desc">Striedajte sa na jednom mobile, tablete alebo počítači. Priebežné skóre série a odveta jedným klikom.</p>
+        <a class="btn btn-primary" href="/game.html?mode=local">Hrať dvaja na jednom zariadení</a>
+      </article>
+    </section>
+
+    <section class="card" id="my-games-section">
+      <h2>📌 Moje rozohrané online hry</h2>
+      <div id="my-games-list" class="my-games-list">
+        <div class="empty-state">Zatiaľ nemáš uložené žiadne online miestnosti.</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="/js/home.js?v=1"></script>
+</body>
+</html>
