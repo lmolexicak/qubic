@@ -56,7 +56,7 @@ export default {
       if (!isAdminAuthorized(request, url)) {
         return forbiddenResponse(false);
       }
-      return serveAsset(request, env, '/admin.html');
+      return serveAsset(request, env, '/admin');
     }
 
     if (path.startsWith('/api/admin/')) {
@@ -117,7 +117,7 @@ export default {
     }
 
     if (/^\/g\/[A-Za-z0-9]+\/?$/.test(path) && method === 'GET') {
-      return serveAsset(request, env, '/game.html');
+      return serveAsset(request, env, '/game');
     }
 
     return env.ASSETS.fetch(request);

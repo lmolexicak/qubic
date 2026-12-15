@@ -1,5 +1,8 @@
 # Čo je nové — Qubic 3D Piškvorky 4×4×4
 
+- **2026-12-15 — Oprava presmerovania na `/admin` a `/g/:id`:**
+  - Worker po overení Cloudflare Access obsluhuje `/admin`, `/admin/` aj `/admin.html` priamo cez `env.ASSETS.fetch` na čistú cestu `/admin` (a `/g/:id` na `/game`), čím sa odstránila nekonečná slučka presmerovaní (`ERR_TOO_MANY_REDIRECTS`).
+
 - **2026-12-15 — Stabilný slot 2-krokového potvrdzovania:**
   - Potvrdzovacia lišta pri zapnutom 2-krokovom potvrdzovaní rezervuje pevnú výšku (`46px`) s jedným riadkom na mobile aj PC a zobrazuje nenápadnú nápovedu pred výberom ťahu, čím sa odstránilo poskakovanie rozloženia (layout shift).
 
