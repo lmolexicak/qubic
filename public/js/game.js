@@ -57,7 +57,10 @@ const resultTitleEl = document.getElementById('result-title');
 const resultSubtitleEl = document.getElementById('result-subtitle');
 const btnRematch = document.getElementById('btn-rematch');
 const confirmBarEl = document.getElementById('confirm-bar');
+const confirmHintEl = document.getElementById('confirm-hint');
+const confirmSelectedEl = document.getElementById('confirm-selected');
 const confirmCoordEl = document.getElementById('confirm-coord');
+const confirmActionsEl = document.getElementById('confirm-actions');
 const btnConfirmMove = document.getElementById('btn-confirm-move');
 const btnCancelMove = document.getElementById('btn-cancel-move');
 const towerContainerEl = document.getElementById('tower-container');
@@ -199,11 +202,19 @@ function renderAll() {
   const playable = canHumanPlayNow();
 
   // Confirm bar
-  if (pendingMove && playable) {
+  if (settings.twoStep) {
     confirmBarEl.hidden = false;
-    confirmCoordEl.textContent = coordToLabel(pendingMove.x, pendingMove.y, pendingMove.z);
+    const hasPending = Boolean(pendingMove && playable);
+    confirmBarEl.classList.toggle('is-active', hasPending);
+    confirmHintEl.hidden = hasPending;
+    confirmSelectedEl.hidden = !hasPending;
+    confirmActionsEl.hidden = !hasPending;
+    if (hasPending) {
+      confirmCoordEl.textContent = coordToLabel(pendingMove.x, pendingMove.y, pendingMove.z);
+    }
   } else {
     confirmBarEl.hidden = true;
+    confirmBarEl.classList.remove('is-active');
   }
 
   // Status bar

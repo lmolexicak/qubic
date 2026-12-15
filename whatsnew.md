@@ -1,5 +1,8 @@
 # Čo je nové — Qubic 3D Piškvorky 4×4×4
 
+- **2026-12-15 — Stabilný slot 2-krokového potvrdzovania:**
+  - Potvrdzovacia lišta pri zapnutom 2-krokovom potvrdzovaní rezervuje pevnú výšku (`46px`) s jedným riadkom na mobile aj PC a zobrazuje nenápadnú nápovedu pred výberom ťahu, čím sa odstránilo poskakovanie rozloženia (layout shift).
+
 - **2026-12-14 — Interaktívna 3D SVG veža (v2):**
   - Nahradenie otočnej `<canvas>` kocky a 4 plochých mriežok jednou veľkou interaktívnou SVG 3D vežou (`public/js/tower-svg.js`) zo 4 šikmých poschodí priamo nad sebou (`P4`–`P1`) v tmavom retro-tech dizajne.
   - 3D farebné guľôčky s odleskom a dopadajúcim tieňom (azúrová pre `X`, oranžovo-koralová pre `O`), zjednotené s odznakmi v stavovej lište a skóre série.

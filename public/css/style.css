@@ -618,15 +618,41 @@ a:hover {
 
 /* Confirm bar for 2-step touch */
 .confirm-bar {
-  background: rgba(14, 165, 233, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.55);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 0.55rem 0.85rem;
+  padding: 0 0.85rem;
+  height: 46px;
+  min-height: 46px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
-  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.confirm-bar.is-active {
+  background: rgba(14, 165, 233, 0.14);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: var(--text);
+}
+
+.confirm-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 /* Replay & Actions Bar */
@@ -863,5 +889,14 @@ tr:last-child td {
     width: 100%;
     max-height: none;
     min-height: 0;
+  }
+
+  .confirm-bar {
+    padding: 0 0.6rem;
+    font-size: 0.82rem;
+  }
+
+  .confirm-actions .btn-sm {
+    padding: 0.34rem 0.55rem;
   }
 }
