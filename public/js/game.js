@@ -11,11 +11,14 @@ import { initRulesTrigger } from './rules-modal.js';
 import {
   getGameToken,
   getSettings,
+  getTowerView,
   loadLocalState,
   recordVisitOncePerLoad,
+  resetTowerView,
   saveLocalState,
   saveMyGame,
-  saveSettings
+  saveSettings,
+  saveTowerView
 } from './storage.js';
 import {
   playDrawSound,
@@ -64,6 +67,11 @@ const confirmActionsEl = document.getElementById('confirm-actions');
 const btnConfirmMove = document.getElementById('btn-confirm-move');
 const btnCancelMove = document.getElementById('btn-cancel-move');
 const towerContainerEl = document.getElementById('tower-container');
+const viewAngleEl = document.getElementById('view-angle');
+const viewAngleValEl = document.getElementById('view-angle-val');
+const viewStretchEl = document.getElementById('view-stretch');
+const viewStretchValEl = document.getElementById('view-stretch-val');
+const btnViewReset = document.getElementById('btn-view-reset');
 const replayBarEl = document.getElementById('replay-bar');
 const replayFirstBtn = document.getElementById('replay-first');
 const replayPrevBtn = document.getElementById('replay-prev');
@@ -129,7 +137,21 @@ let pollTimer = null;
 let unchangedPolls = 0;
 
 // 3D SVG Tower setup
+let towerView = getTowerView();
+
+function syncTowerViewUI() {
+  const stretchPct = Math.round(towerView.stretchX * 100);
+  viewAngleEl.value = String(towerView.angleDeg);
+  viewAngleValEl.textContent = `${towerView.angleDeg}°`;
+  viewStretchEl.value = String(stretchPct);
+  viewStretchValEl.textContent = `${stretchPct} %`;
+}
+
+syncTowerViewUI();
+
 const tower = new QubicTowerSVG(towerContainerEl, {
+  angleDeg: towerView.angleDeg,
+  stretchX: towerView.stretchX,
   onCellClick: (x, y, z) => handleCellClick(x, y, z),
   onCellHover: (coord, leftCoord) => {
     if (coord) {
@@ -146,6 +168,24 @@ const tower = new QubicTowerSVG(towerContainerEl, {
       syncTowerHighlight();
     }
   }
+});
+
+viewAngleEl.addEventListener('input', () => {
+  towerView = saveTowerView({ angleDeg: Number(viewAngleEl.value) });
+  syncTowerViewUI();
+  tower.setView(towerView);
+});
+
+viewStretchEl.addEventListener('input', () => {
+  towerView = saveTowerView({ stretchX: Number(viewStretchEl.value) / 100 });
+  syncTowerViewUI();
+  tower.setView(towerView);
+});
+
+btnViewReset.addEventListener('click', () => {
+  towerView = resetTowerView();
+  syncTowerViewUI();
+  tower.setView(towerView);
 });
 
 function isViewingHistory() {

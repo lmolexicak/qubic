@@ -1,5 +1,6 @@
 const GAMES_KEY = 'qubic_my_games_v1';
 const SETTINGS_KEY = 'qubic_settings_v1';
+const TOWER_VIEW_KEY = 'qubic_tower_view_v1';
 const VISIT_DAY_KEY = 'qubic_visit_day_v1';
 const LOCAL_STATE_PREFIX = 'qubic_local_state_v1_';
 
@@ -41,6 +42,48 @@ export function saveSettings(partial) {
   const next = { ...getSettings(), ...partial };
   safeWrite(SETTINGS_KEY, next);
   return next;
+}
+
+export function getDefaultTowerView() {
+  const isMobile = isTouchDevice() || (typeof window !== 'undefined' && window.innerWidth <= 640);
+  return {
+    angleDeg: 22,
+    stretchX: isMobile ? 1.0 : 1.35
+  };
+}
+
+function clampView(view, defaults) {
+  const angleRaw = Number(view && view.angleDeg);
+  const stretchRaw = Number(view && view.stretchX);
+  const angleDeg = Number.isFinite(angleRaw)
+    ? Math.max(-45, Math.min(45, Math.round(angleRaw)))
+    : defaults.angleDeg;
+  const stretchX = Number.isFinite(stretchRaw)
+    ? Math.max(1.0, Math.min(1.8, Math.round(stretchRaw * 20) / 20))
+    : defaults.stretchX;
+  return { angleDeg, stretchX };
+}
+
+export function getTowerView() {
+  const defaults = getDefaultTowerView();
+  const saved = safeRead(TOWER_VIEW_KEY, null);
+  return clampView(saved, defaults);
+}
+
+export function saveTowerView(partial) {
+  const defaults = getDefaultTowerView();
+  const next = clampView({ ...getTowerView(), ...partial }, defaults);
+  safeWrite(TOWER_VIEW_KEY, next);
+  return next;
+}
+
+export function resetTowerView() {
+  try {
+    localStorage.removeItem(TOWER_VIEW_KEY);
+  } catch {
+    // ignore
+  }
+  return getDefaultTowerView();
 }
 
 export function getMyGames() {

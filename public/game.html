@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Qubic — 3D Piškvorky 4×4×4</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1">
-  <link rel="stylesheet" href="/css/style.css?v=3">
+  <link rel="stylesheet" href="/css/style.css?v=4">
 </head>
 <body>
   <header class="topbar">
@@ -75,6 +75,19 @@
 
     <section class="tower-stage">
       <div id="tower-container" class="tower-container"></div>
+      <div class="tower-view-bar" aria-label="Nastavenie pohľadu 3D veže">
+        <label class="view-control">
+          <span class="view-label">Natočenie</span>
+          <input type="range" id="view-angle" class="view-slider" min="-45" max="45" step="1" value="22">
+          <span id="view-angle-val" class="view-value">22°</span>
+        </label>
+        <label class="view-control">
+          <span class="view-label">Šírka</span>
+          <input type="range" id="view-stretch" class="view-slider" min="100" max="180" step="5" value="135">
+          <span id="view-stretch-val" class="view-value">135 %</span>
+        </label>
+        <button type="button" id="btn-view-reset" class="btn btn-sm view-reset-btn" title="Obnoviť predvolený pohľad">Reset</button>
+      </div>
     </section>
 
     <section id="replay-bar" class="replay-bar" hidden>
@@ -105,7 +118,7 @@
   </main>
 
   <div id="toast" class="toast" hidden></div>
-  <script type="module" src="/js/game.js?v=3"></script>
+  <script type="module" src="/js/game.js?v=4"></script>
   <script src="https://feedbackhub.olexicak.link/widget.js" data-project="qubic" data-lang="sk" defer></script>
 </body>
 </html>
