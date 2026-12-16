@@ -1,5 +1,8 @@
 # Čo je nové — Qubic 3D Piškvorky 4×4×4
 
+- **2026-12-16 — FeedbackHub widget:**
+  - Pridaný plávajúci Bug & Idea widget z FeedbackHubu (`data-project="qubic"`) do `public/index.html` a `public/game.html`.
+
 - **2026-12-15 — Oprava presmerovania na `/admin` a `/g/:id`:**
   - Worker po overení Cloudflare Access obsluhuje `/admin`, `/admin/` aj `/admin.html` priamo cez `env.ASSETS.fetch` na čistú cestu `/admin` (a `/g/:id` na `/game`), čím sa odstránila nekonečná slučka presmerovaní (`ERR_TOO_MANY_REDIRECTS`).
 
