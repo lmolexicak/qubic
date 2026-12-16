@@ -10,8 +10,8 @@ const SPHERE_LIFT = 4.5;
 const SLAB_DEPTH = 5;
 const FLOOR_GAP = 32;
 
-const DEFAULT_ANGLE_DEG = 22;
-const DEFAULT_STRETCH_X = 1.35;
+const DEFAULT_ANGLE_DEG = -45;
+const DEFAULT_STRETCH_X = 1.5;
 
 function clamp(val, min, max) {
   return Math.max(min, Math.min(max, val));

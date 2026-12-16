@@ -45,10 +45,9 @@ export function saveSettings(partial) {
 }
 
 export function getDefaultTowerView() {
-  const isMobile = isTouchDevice() || (typeof window !== 'undefined' && window.innerWidth <= 640);
   return {
-    angleDeg: 22,
-    stretchX: isMobile ? 1.0 : 1.35
+    angleDeg: -45,
+    stretchX: 1.5
   };
 }
 

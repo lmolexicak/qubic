@@ -2,7 +2,7 @@
 
 - **2026-12-16 — Natáčanie a šírka 3D veže:**
   - SVG 3D veža (`public/js/tower-svg.js`) používa parametrickú projekciu s dynamickým `viewBox`om, rozostupom poschodí a painter's algorithm zoradením guľôčok podľa hĺbky.
-  - Pridané kompaktné ovládanie pohľadu pod doskou (**Natočenie** `-45°..+45°`, **Šírka** `100 %..180 %` so širším predvoleným zobrazením na PC a tlačidlom **Reset**) s ukladaním do `localStorage`.
+  - Pridané kompaktné ovládanie pohľadu pod doskou (**Natočenie** `-45°..+45°`, predvolene `-45°`; **Šírka** `100 %..180 %`, predvolene `150 %`, s tlačidlom **Reset**) s ukladaním do `localStorage`.
 
 - **2026-12-16 — FeedbackHub widget:**
   - Pridaný plávajúci Bug & Idea widget z FeedbackHubu (`data-project="qubic"`) do `public/index.html` a `public/game.html`.
